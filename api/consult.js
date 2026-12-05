@@ -19,6 +19,7 @@ const SERVICES = new Set([
   "The Complete Reset",
   "Maintenance Visit",
   "Another space in my home",
+  "Sourcing a hard-to-find item",
   "Not sure yet",
 ]);
 
