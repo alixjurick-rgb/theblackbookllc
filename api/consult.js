@@ -13,12 +13,15 @@ const NEIGHBORHOODS = new Set([
   "Elsewhere nearby",
 ]);
 
+const SOURCING_SERVICE = "Sourcing a hard-to-find item";
+
 const SERVICES = new Set([
   "The Closet Edit",
   "The Seasonal Switch",
   "The Complete Reset",
   "Maintenance Visit",
   "Another space in my home",
+  SOURCING_SERVICE,
   "Not sure yet",
 ]);
 
@@ -35,6 +38,12 @@ const TIMELINES = new Set([
   "Within 2 weeks",
   "This month",
   "Just exploring",
+]);
+
+const SOURCING_TIMELINES = new Set([
+  "By a specific date",
+  "Within 2 weeks",
+  "No rush",
 ]);
 
 const HEARD = new Set([
@@ -72,8 +81,11 @@ function validEmail(email) {
   return email.length <= 254 && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
 }
 
-function parseSpaces(value) {
-  if (!Array.isArray(value) || value.length < 1 || value.length > SPACES.length) return null;
+function parseSpaces(value, required) {
+  if (value == null || (Array.isArray(value) && value.length === 0)) {
+    return required ? null : [];
+  }
+  if (!Array.isArray(value) || value.length > SPACES.length) return null;
   const seen = new Set();
   for (const item of value) {
     if (typeof item !== "string") return null;
@@ -100,20 +112,21 @@ export function parseInquiry(data) {
   const phone = cleanLine(data.phone, 40);
   const zip = cleanLine(data.zip, 10);
   const neighborhood = cleanLine(data.neighborhood, 40);
-  const spaces = parseSpaces(data.spaces);
   const timeline = cleanLine(data.timeline, 40);
   const service = cleanLine(data.service, 40);
   const heard = cleanLine(data.heard, 40);
   const message = cleanMessage(data.message);
+  const sourcing = service === SOURCING_SERVICE;
+  const spaces = parseSpaces(data.spaces, !sourcing);
 
   if (!name) return { ok: false, field: "name" };
   if (!validEmail(email)) return { ok: false, field: "email" };
   if (phone && !/^[0-9+().\-\s]+$/.test(phone)) return { ok: false, field: "form" };
   if (!/^\d{5}$/.test(zip)) return { ok: false, field: "zip" };
   if (neighborhood && !NEIGHBORHOODS.has(neighborhood)) return { ok: false, field: "form" };
-  if (!spaces) return { ok: false, field: "spaces" };
-  if (!TIMELINES.has(timeline)) return { ok: false, field: "timeline" };
   if (service && !SERVICES.has(service)) return { ok: false, field: "form" };
+  if (!spaces) return { ok: false, field: "spaces" };
+  if (!(sourcing ? SOURCING_TIMELINES : TIMELINES).has(timeline)) return { ok: false, field: "timeline" };
   if (heard && !HEARD.has(heard)) return { ok: false, field: "form" };
   if (String(data.message ?? "").trim().length > 4000) return { ok: false, field: "message" };
 
@@ -123,21 +136,41 @@ export function parseInquiry(data) {
   };
 }
 
+export function inquirySubject(fields) {
+  const prefix = fields.service === SOURCING_SERVICE ? "Search request" : "Consultation request";
+  return `${prefix}: ${fields.name}`.slice(0, 150);
+}
+
 export function formatInquiry(fields) {
-  return [
+  const lines = [
     `Name: ${fields.name}`,
     `Email: ${fields.email}`,
     `Phone: ${fields.phone || "(not provided)"}`,
     `ZIP: ${fields.zip}`,
     `Neighborhood: ${fields.neighborhood || "(not provided)"}`,
-    `Spaces: ${fields.spaces.join(", ")}`,
-    `Timeline: ${fields.timeline}`,
-    `Interested in: ${fields.service || "Not sure yet"}`,
-    `How they heard about us: ${fields.heard || "(not provided)"}`,
-    "",
-    "Message:",
-    fields.message || "(not provided)",
-  ].join("\n");
+  ];
+  if (fields.service === SOURCING_SERVICE) {
+    lines.push(`Interested in: ${fields.service}`);
+    if (fields.spaces.length) lines.push(`Spaces: ${fields.spaces.join(", ")}`);
+    lines.push(
+      `When they need it: ${fields.timeline}`,
+      `How they heard about us: ${fields.heard || "(not provided)"}`,
+      "",
+      "What they are looking for:",
+      fields.message || "(not provided)",
+    );
+  } else {
+    lines.push(
+      `Spaces: ${fields.spaces.join(", ")}`,
+      `Timeline: ${fields.timeline}`,
+      `Interested in: ${fields.service || "Not sure yet"}`,
+      `How they heard about us: ${fields.heard || "(not provided)"}`,
+      "",
+      "Message:",
+      fields.message || "(not provided)",
+    );
+  }
+  return lines.join("\n");
 }
 
 function originAllowed(request) {
@@ -220,7 +253,7 @@ export default {
           from: FROM,
           to: [TO],
           reply_to: email,
-          subject: `Consultation request: ${name}`.slice(0, 150),
+          subject: inquirySubject(parsed.fields),
           text,
         }),
       });

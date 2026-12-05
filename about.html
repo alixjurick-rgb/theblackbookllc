@@ -127,15 +127,20 @@
             </div>
           </fieldset>
           <fieldset class="field full choices" id="timeline-field" aria-required="true">
-            <legend>Timeline</legend>
-            <div class="choice-row">
+            <legend id="timeline-legend">Timeline</legend>
+            <div class="choice-row" id="timeline-consult">
               <label class="choice"><input type="radio" name="timeline" value="Within 2 weeks"><span>Within 2&nbsp;weeks</span></label>
               <label class="choice"><input type="radio" name="timeline" value="This month"><span>This&nbsp;month</span></label>
               <label class="choice"><input type="radio" name="timeline" value="Just exploring"><span>Just&nbsp;exploring</span></label>
             </div>
+            <div class="choice-row" id="timeline-sourcing" hidden style="display:none">
+              <label class="choice"><input type="radio" name="timeline" value="By a specific date" disabled><span>By a specific&nbsp;date</span></label>
+              <label class="choice"><input type="radio" name="timeline" value="Within 2 weeks" disabled><span>Within 2&nbsp;weeks</span></label>
+              <label class="choice"><input type="radio" name="timeline" value="No rush" disabled><span>No&nbsp;rush</span></label>
+            </div>
           </fieldset>
           <div class="field full"><label for="f-svc">Interested in</label>
-            <select id="f-svc" name="service"><option value="">Not sure yet</option><option>The Closet Edit</option><option>The Seasonal Switch</option><option>The Complete Reset</option><option>Maintenance Visit</option><option>Another space in my home</option></select></div>
+            <select id="f-svc" name="service"><option value="">Not sure yet</option><option>The Closet Edit</option><option>The Seasonal Switch</option><option>The Complete Reset</option><option>Maintenance Visit</option><option>Another space in my home</option><option>Sourcing a hard-to-find item</option></select></div>
           <div class="field full"><label for="f-hear">How did you hear about&nbsp;us?</label>
             <select id="f-hear" name="heard"><option value="">Optional</option><option>Instagram</option><option>Google</option><option>Friend or referral</option><option>Event or auction</option><option>Other</option></select></div>
           <div class="field full"><label for="f-msg">Tell us about the space</label><textarea id="f-msg" name="message" placeholder="What is working, what is not, and how you would like it to feel."></textarea></div>
@@ -169,7 +174,7 @@
   <a class="btn" href="#contact">Request a consultation</a>
 </div>
 
-<script src="/site.js?v=20261124"></script>
+<script src="/site.js?v=20261205"></script>
 <script>
   window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
 </script>

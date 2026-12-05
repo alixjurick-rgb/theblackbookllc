@@ -82,6 +82,7 @@ window.BLACKBOOK_CONFIG = {
     var select = document.getElementById("f-svc");
     if (!select) return;
     select.value = link.getAttribute("data-select-service") || "";
+    select.dispatchEvent(new Event("change"));
   });
 
   var form = document.getElementById("consult-form");
@@ -89,6 +90,7 @@ window.BLACKBOOK_CONFIG = {
   var sendBtn = document.getElementById("send");
   if (!form || !status || !sendBtn) return;
 
+  var SOURCING_SERVICE = "Sourcing a hard-to-find item";
   var SPACE_VALUES = [
     "Closet",
     "Kitchen & pantry",
@@ -97,7 +99,59 @@ window.BLACKBOOK_CONFIG = {
     "Kids' room / playroom",
     "Linen or utility closet"
   ];
-  var TIMELINE_VALUES = ["Within 2 weeks", "This month", "Just exploring"];
+  var CONSULT_TIMELINES = ["Within 2 weeks", "This month", "Just exploring"];
+  var SOURCING_TIMELINES = ["By a specific date", "Within 2 weeks", "No rush"];
+  var svcSelect = document.getElementById("f-svc");
+  var spacesField = document.getElementById("spaces-field");
+  var timelineLegend = document.getElementById("timeline-legend");
+  var timelineConsult = document.getElementById("timeline-consult");
+  var timelineSourcing = document.getElementById("timeline-sourcing");
+  var messageLabel = form.querySelector('label[for="f-msg"]');
+  var messageField = document.getElementById("f-msg");
+  var MESSAGE_LABEL = "Tell us about the space";
+  var MESSAGE_PLACEHOLDER = "What is working, what is not, and how you would like it to feel.";
+  var SUBMIT_LABEL = "Request a consultation";
+
+  function isSourcing() {
+    return !!(svcSelect && svcSelect.value === SOURCING_SERVICE);
+  }
+
+  function setChoiceGroup(container, enabled) {
+    if (!container) return;
+    container.hidden = !enabled;
+    container.style.display = enabled ? "" : "none";
+    Array.prototype.forEach.call(container.querySelectorAll("input"), function (input) {
+      input.disabled = !enabled;
+      if (!enabled) input.checked = false;
+    });
+  }
+
+  function applyServiceMode() {
+    var sourcing = isSourcing();
+    if (spacesField) {
+      spacesField.hidden = sourcing;
+      spacesField.style.display = sourcing ? "none" : "";
+      if (sourcing) spacesField.removeAttribute("aria-required");
+      else spacesField.setAttribute("aria-required", "true");
+      Array.prototype.forEach.call(spacesField.querySelectorAll("input"), function (input) {
+        input.disabled = sourcing;
+        if (sourcing) input.checked = false;
+      });
+    }
+    if (timelineLegend) timelineLegend.textContent = sourcing ? "When do you need\u00a0it?" : "Timeline";
+    setChoiceGroup(timelineConsult, !sourcing);
+    setChoiceGroup(timelineSourcing, sourcing);
+    if (messageLabel) messageLabel.textContent = sourcing ? "What are you looking\u00a0for?" : MESSAGE_LABEL;
+    if (messageField) {
+      messageField.placeholder = sourcing
+        ? "The item, brand, size or color, and a link if you have\u00a0one."
+        : MESSAGE_PLACEHOLDER;
+    }
+    sendBtn.textContent = sourcing ? "Send my search\u00a0request" : SUBMIT_LABEL;
+  }
+
+  if (svcSelect) svcSelect.addEventListener("change", applyServiceMode);
+  applyServiceMode();
 
   function fieldValue(id) {
     return document.getElementById(id).value.trim();
@@ -105,7 +159,7 @@ window.BLACKBOOK_CONFIG = {
 
   function checkedValues(name) {
     return Array.prototype.map.call(
-      form.querySelectorAll('input[name="' + name + '"]:checked'),
+      form.querySelectorAll('input[name="' + name + '"]:checked:not(:disabled)'),
       function (input) { return input.value; }
     );
   }
@@ -114,7 +168,9 @@ window.BLACKBOOK_CONFIG = {
     if (field === "message") return "Please shorten your note and try again.";
     if (field === "zip") return "Please enter a 5-digit ZIP code.";
     if (field === "spaces") return "Please choose at least one space.";
-    if (field === "timeline") return "Please select a timeline.";
+    if (field === "timeline") {
+      return isSourcing() ? "Please choose when you need\u00a0it." : "Please select a timeline.";
+    }
     if (field === "form") return "Please check the form and try again.";
     return "Please add your name and a valid email so we can reply.";
   }
@@ -153,10 +209,12 @@ window.BLACKBOOK_CONFIG = {
     var name = fieldValue("f-name");
     var email = fieldValue("f-email");
     var zip = fieldValue("f-zip");
-    var spaces = checkedValues("spaces").filter(function (value) {
+    var sourcing = isSourcing();
+    var spaces = sourcing ? [] : checkedValues("spaces").filter(function (value) {
       return SPACE_VALUES.indexOf(value) !== -1;
     });
     var timeline = checkedValues("timeline")[0] || "";
+    var allowedTimelines = sourcing ? SOURCING_TIMELINES : CONSULT_TIMELINES;
     var message = fieldValue("f-msg");
     if (!name || !email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
       fail("email", document.getElementById(name ? "f-email" : "f-name"));
@@ -166,12 +224,12 @@ window.BLACKBOOK_CONFIG = {
       fail("zip", zipInput);
       return;
     }
-    if (!spaces.length) {
-      fail("spaces", form.querySelector('input[name="spaces"]'));
+    if (!sourcing && !spaces.length) {
+      fail("spaces", form.querySelector('input[name="spaces"]:not(:disabled)'));
       return;
     }
-    if (TIMELINE_VALUES.indexOf(timeline) === -1) {
-      fail("timeline", form.querySelector('input[name="timeline"]'));
+    if (allowedTimelines.indexOf(timeline) === -1) {
+      fail("timeline", form.querySelector('#timeline-field input[name="timeline"]:not(:disabled)'));
       return;
     }
     if (message.length > 4000) {
@@ -214,13 +272,14 @@ window.BLACKBOOK_CONFIG = {
         Array.prototype.forEach.call(form.querySelectorAll('input[name="spaces"], input[name="timeline"]'), function (input) {
           input.checked = false;
         });
+        applyServiceMode();
         status.textContent = "";
         window.location.assign("/thank-you");
       } else if (result.data && result.data.error === "validation") {
         var field = result.data.field;
         var target = field === "zip" ? zipInput
-          : field === "spaces" ? form.querySelector('input[name="spaces"]')
-          : field === "timeline" ? form.querySelector('input[name="timeline"]')
+          : field === "spaces" ? form.querySelector('input[name="spaces"]:not(:disabled)')
+          : field === "timeline" ? form.querySelector('#timeline-field input[name="timeline"]:not(:disabled)')
           : field === "message" ? document.getElementById("f-msg")
           : document.getElementById("f-name");
         fail(field, target);

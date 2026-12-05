@@ -213,6 +213,14 @@
     },
     {
       "@type": "Question",
+      "name": "How does sourcing pricing work?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "There's no charge to search. Once Lisa finds your item, she'll share the price before anything is purchased. Her finder's fee is 20% of the item price, with a $25 minimum, plus shipping if needed."
+      }
+    },
+    {
+      "@type": "Question",
       "name": "How long does a typical session take?",
       "acceptedAnswer": {
         "@type": "Answer",
@@ -547,6 +555,27 @@
     </div>
   </section>
 
+  <section class="block feature" id="sourcing">
+    <div class="wrap">
+      <div class="feature-grid">
+        <p class="eyebrow reveal">Sourcing</p>
+        <div class="feature-copy reveal">
+          <h2>The piece you can't find,&nbsp;found.</h2>
+          <p class="feature-body">Sold out, discontinued, or simply impossible to track down. Lisa has a knack for finding the exact item you have your heart set on, from the pajamas everyone wants to the gift your kids keep asking&nbsp;for.</p>
+        </div>
+        <ul class="feature-list reveal">
+          <li>Hard-to-find and sold-out&nbsp;pieces</li>
+          <li>Gifts, kids' favorites, and wardrobe&nbsp;staples</li>
+          <li>Personal, one-on-one&nbsp;search</li>
+        </ul>
+      </div>
+      <p class="beyond-note reveal">Tell Lisa what you're looking for, and she'll let you know if she can find&nbsp;it.</p>
+      <div class="section-cta reveal">
+        <a class="btn" href="#contact" data-select-service="Sourcing a hard-to-find item">Start a search</a>
+      </div>
+    </div>
+  </section>
+
   <section class="block process" id="how-it-works">
     <div class="wrap">
       <div class="head reveal">
@@ -604,6 +633,7 @@
         <details><summary><h3>Is the work&nbsp;confidential?</h3></summary><p>Yes. Sessions are private, and your details stay private. We do not sell or share personal information, and we never photograph or share your home or the spaces we edit without your separate, explicit&nbsp;permission.</p></details>
         <details><summary><h3>Do you sell or install organizing&nbsp;products?</h3></summary><p>No. Organizing products, shelving, installation, hauling, and disposal are not part of our packages. If something would genuinely help, we will suggest it, and any materials are approved by you first and billed&nbsp;separately.</p></details>
         <details><summary><h3>How much does it&nbsp;cost?</h3></summary><p>Packages start at $575 for The Closet Edit, $750 for The Seasonal Switch, $1,125 for The Complete Reset, and $375 for a Maintenance Visit (returning&nbsp;clients).</p><p>Every home is different, so your exact price comes in a written estimate after your free&nbsp;consultation.</p><p>Larger spaces may need more time, and additional hours are $195 each, only with your&nbsp;approval.</p></details>
+        <details><summary><h3>How does sourcing pricing&nbsp;work?</h3></summary><p>There's no charge to search. Once Lisa finds your item, she'll share the price before anything is purchased. Her finder's fee is 20% of the item price, with a $25 minimum, plus shipping if&nbsp;needed.</p></details>
         <details><summary><h3>How long does a typical session&nbsp;take?</h3></summary><p>Most first visits are three, four, or six hours, depending on the package. A first visit has a three-hour&nbsp;minimum.</p></details>
         <details><summary><h3>Is the consultation&nbsp;free?</h3></summary><p>Yes. It is a complimentary <span class="nowrap">30-minute</span> call to learn about the space and prepare a written&nbsp;estimate.</p></details>
         <details><summary><h3>How do I&nbsp;prepare?</h3></summary><p>No need to tidy first. Be home for the session. Photos are helpful and can be sent by email after you request a&nbsp;consultation.</p></details>
@@ -653,15 +683,20 @@
             </div>
           </fieldset>
           <fieldset class="field full choices" id="timeline-field" aria-required="true">
-            <legend>Timeline</legend>
-            <div class="choice-row">
+            <legend id="timeline-legend">Timeline</legend>
+            <div class="choice-row" id="timeline-consult">
               <label class="choice"><input type="radio" name="timeline" value="Within 2 weeks"><span>Within 2&nbsp;weeks</span></label>
               <label class="choice"><input type="radio" name="timeline" value="This month"><span>This&nbsp;month</span></label>
               <label class="choice"><input type="radio" name="timeline" value="Just exploring"><span>Just&nbsp;exploring</span></label>
             </div>
+            <div class="choice-row" id="timeline-sourcing" hidden style="display:none">
+              <label class="choice"><input type="radio" name="timeline" value="By a specific date" disabled><span>By a specific&nbsp;date</span></label>
+              <label class="choice"><input type="radio" name="timeline" value="Within 2 weeks" disabled><span>Within 2&nbsp;weeks</span></label>
+              <label class="choice"><input type="radio" name="timeline" value="No rush" disabled><span>No&nbsp;rush</span></label>
+            </div>
           </fieldset>
           <div class="field full"><label for="f-svc">Interested in</label>
-            <select id="f-svc" name="service"><option value="">Not sure yet</option><option>The Closet Edit</option><option>The Seasonal Switch</option><option>The Complete Reset</option><option>Maintenance Visit</option><option>Another space in my home</option></select></div>
+            <select id="f-svc" name="service"><option value="">Not sure yet</option><option>The Closet Edit</option><option>The Seasonal Switch</option><option>The Complete Reset</option><option>Maintenance Visit</option><option>Another space in my home</option><option>Sourcing a hard-to-find item</option></select></div>
           <div class="field full"><label for="f-hear">How did you hear about&nbsp;us?</label>
             <select id="f-hear" name="heard"><option value="">Optional</option><option>Instagram</option><option>Google</option><option>Friend or referral</option><option>Event or auction</option><option>Other</option></select></div>
           <div class="field full"><label for="f-msg">Tell us about the space</label><textarea id="f-msg" name="message" placeholder="What is working, what is not, and how you would like it to feel."></textarea></div>
@@ -695,7 +730,7 @@
   <a class="btn" href="#contact">Request a consultation</a>
 </div>
 
-<script src="/site.js?v=20261124"></script>
+<script src="/site.js?v=20261205"></script>
 <script>
   window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
 </script>
