@@ -127,11 +127,16 @@
             </div>
           </fieldset>
           <fieldset class="field full choices" id="timeline-field" aria-required="true">
-            <legend>Timeline</legend>
-            <div class="choice-row">
+            <legend id="timeline-legend">Timeline</legend>
+            <div class="choice-row" id="timeline-consult">
               <label class="choice"><input type="radio" name="timeline" value="Within 2 weeks"><span>Within 2&nbsp;weeks</span></label>
               <label class="choice"><input type="radio" name="timeline" value="This month"><span>This&nbsp;month</span></label>
               <label class="choice"><input type="radio" name="timeline" value="Just exploring"><span>Just&nbsp;exploring</span></label>
+            </div>
+            <div class="choice-row" id="timeline-sourcing" hidden style="display:none">
+              <label class="choice"><input type="radio" name="timeline" value="By a specific date" disabled><span>By a specific&nbsp;date</span></label>
+              <label class="choice"><input type="radio" name="timeline" value="Within 2 weeks" disabled><span>Within 2&nbsp;weeks</span></label>
+              <label class="choice"><input type="radio" name="timeline" value="No rush" disabled><span>No&nbsp;rush</span></label>
             </div>
           </fieldset>
           <div class="field full"><label for="f-svc">Interested in</label>
@@ -169,7 +174,7 @@
   <a class="btn" href="#contact">Request a consultation</a>
 </div>
 
-<script src="/site.js?v=20261124"></script>
+<script src="/site.js?v=20261205"></script>
 <script>
   window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
 </script>
